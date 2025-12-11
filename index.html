@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>AI Companion</title>
+    <!-- Tailwind CSS (CDN for quick setup without config files) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Mobile Polish & Full Height Layout */
+      html, body, #root { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+      body { overscroll-behavior-y: none; }
+      
+      ::-webkit-scrollbar { width: 4px; }
+      ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+      
+      /* Animation Utilities */
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes slideInUp { from { transform: translateY(0.5rem); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+      @keyframes zoomIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+      .animate-in { animation-duration: 0.3s; animation-fill-mode: both; }
+      .fade-in { animation-name: fadeIn; }
+      .slide-in-from-bottom-2 { animation-name: slideInUp; }
+      .zoom-in { animation-name: zoomIn; }
+    </style>
+  </head>
+  <body class="bg-slate-950 text-slate-50 overscroll-none">
+    <div id="root"></div>
+    <script type="module" src="/src/index.tsx"></script>
+  </body>
+</html>
