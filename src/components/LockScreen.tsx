@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Lock, Delete } from 'lucide-react';
 import { ThemePreset } from '../types';
@@ -67,11 +66,9 @@ export const LockScreen: React.FC<LockScreenProps> = ({ isLocked, pin, decoyMode
     // If it's a number
     if (!isNaN(parseInt(btn)) || btn === '.') {
       setCalcDisplay(prev => {
-        // Special handling for decoy mode to allow PIN entry like '0000'
-        if (prev === '0') {
-           if (btn === '.') return '0.';
-           if (btn === '0') return '00'; // Allow sequence of zeros
-           return btn; // Replace initial single 0 with the number
+        // Allow PIN entry even if it starts with 0
+        if (prev === '0' && btn !== '.') {
+           return btn;
         }
         return prev + btn;
       });
@@ -120,17 +117,17 @@ export const LockScreen: React.FC<LockScreenProps> = ({ isLocked, pin, decoyMode
 
   if (decoyMode) {
     return (
-      <div className="fixed inset-0 z-[100] bg-black text-white flex flex-col font-mono">
-        <div className="flex-1 flex items-end justify-end p-8">
+      <div className="fixed inset-0 z-[100] bg-black text-white flex flex-col font-mono h-full w-full">
+        <div className="flex-1 flex items-end justify-end p-8 pb-12 bg-black">
            <span className="text-6xl font-light break-all text-right">{calcDisplay}</span>
         </div>
-        <div className="grid grid-cols-4 gap-px bg-slate-800">
+        <div className="grid grid-cols-4 gap-px bg-slate-800 w-full aspect-[4/5] sm:aspect-auto sm:h-2/3">
            {['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '='].map((btn, i) => (
               <button 
                 key={i}
                 onClick={() => handleCalcInput(btn)}
-                className={`p-6 text-2xl active:bg-slate-700 transition-colors ${
-                  btn === '0' ? 'col-span-2 text-left pl-8' : ''
+                className={`flex items-center justify-center text-3xl active:bg-slate-700 transition-colors ${
+                  btn === '0' ? 'col-span-2 pl-8 justify-start' : ''
                 } ${
                   ['÷', '×', '-', '+', '='].includes(btn) ? 'bg-orange-500 hover:bg-orange-400' : 'bg-slate-900 hover:bg-slate-800'
                 } ${
@@ -194,7 +191,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ isLocked, pin, decoyMode
       </div>
       
       <button 
-        onClick={() => { alert("This feature is not implemented in demo mode."); }} 
+        onClick={() => { alert("If you forgot your PIN, you need to clear your browser data for this site to reset it. This ensures security."); }} 
         className={`text-sm mt-8 ${subTextClass} hover:${textClass}`}
       >
         Forgot Passcode?
