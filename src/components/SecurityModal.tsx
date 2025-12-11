@@ -98,7 +98,8 @@ export const SecurityModal: React.FC<SecurityModalProps> = ({ isOpen, onClose, c
              />
           </div>
 
-          <div className={`space-y-6 animate-in fade-in slide-in-from-bottom-2 ${!localConfig.isEnabled ? 'opacity-50' : ''}`}>
+          {/* Conditional Features - Dimmed if disabled */}
+          <div className={`space-y-6 animate-in fade-in slide-in-from-bottom-2 ${!localConfig.isEnabled ? 'opacity-50 pointer-events-none filter grayscale' : ''}`}>
             
             {/* PIN Setting */}
             <div className={`p-4 rounded-xl border transition-colors ${isDark ? 'bg-slate-800/30 border-slate-700/50' : 'bg-gray-50 border-gray-200'}`}>
@@ -182,11 +183,12 @@ export const SecurityModal: React.FC<SecurityModalProps> = ({ isOpen, onClose, c
                   onClick={() => handleToggle('incognito')}
                   icon={UserX} 
                   isDark={isDark}
+                  disabled={!localConfig.isEnabled}
                 />
                 
                 <ToggleItem 
                   label="Blur Preview" 
-                  desc="Blur app content when locked" 
+                  desc="Blur app content when switching apps" 
                   checked={localConfig.blurPreview}
                   onClick={() => handleToggle('blurPreview')}
                   icon={EyeOff} 

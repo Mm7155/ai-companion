@@ -66,9 +66,11 @@ export const LockScreen: React.FC<LockScreenProps> = ({ isLocked, pin, decoyMode
     // If it's a number
     if (!isNaN(parseInt(btn)) || btn === '.') {
       setCalcDisplay(prev => {
-        // Allow PIN entry even if it starts with 0
-        if (prev === '0' && btn !== '.') {
-           return btn;
+        // Special handling for decoy mode to allow PIN entry like '0000'
+        if (prev === '0') {
+           if (btn === '.') return '0.';
+           if (btn === '0') return '00'; // Allow sequence of zeros
+           return btn; // Replace initial single 0 with the number
         }
         return prev + btn;
       });
@@ -191,7 +193,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ isLocked, pin, decoyMode
       </div>
       
       <button 
-        onClick={() => { alert("If you forgot your PIN, you need to clear your browser data for this site to reset it. This ensures security."); }} 
+        onClick={() => { alert("If you forgot your PIN, clear your browser data for this site to reset it."); }} 
         className={`text-sm mt-8 ${subTextClass} hover:${textClass}`}
       >
         Forgot Passcode?

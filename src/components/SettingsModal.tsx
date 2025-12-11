@@ -1,6 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { X, Save, User, Sparkles, RefreshCw, Smile, Heart, Brain, MessageCircle, MapPin, Briefcase, Music, Utensils, Bell, ImageIcon, Type, Accessibility, Languages, Eye, Zap, HelpCircle, Key, Settings as SettingsIcon } from 'lucide-react';
-import { CharacterProfile, UserProfile, NotificationConfig, AvatarConfig, AccessibilityConfig, ThemePreset } from '../types';
+import React, { useState, useRef } from 'react';
+import { 
+  X, Save, User, Sparkles, RefreshCw, Smile, Heart, Brain, 
+  MessageCircle, MapPin, Briefcase, Music, Utensils, Bell, 
+  ImageIcon, Type, Accessibility, Languages, Eye, Zap, 
+  HelpCircle, Key, Settings as SettingsIcon,
+  Shield, Lock, Calculator, AlertTriangle, EyeOff, UserX, Clock 
+} from 'lucide-react';
+import { CharacterProfile, UserProfile, NotificationConfig, AvatarConfig, AccessibilityConfig, ThemePreset, SecurityConfig } from '../types';
 import { PERSONALITY_TEMPLATES } from '../lib/constants';
 
 export const TRAITS_LIST = [
@@ -119,16 +125,26 @@ export const Select = ({ label, value, options, onChange, multi = false, theme }
   );
 };
 
-export const Toggle = ({ label, checked, onChange, description, theme }: any) => (
-  <div className={`flex items-center justify-between p-4 rounded-xl border ${
+export const Toggle = ({ label, checked, onChange, description, icon: Icon, theme, disabled }: any) => (
+  <div className={`flex items-center justify-between p-4 rounded-xl border mb-3 transition-all ${
+     disabled ? 'opacity-50 pointer-events-none' : ''
+  } ${
      theme?.mode === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-gray-200'
   }`}>
-    <div className="mr-4">
-      <div className={`text-sm font-semibold ${theme?.mode === 'dark' ? 'text-slate-200' : 'text-slate-900'}`}>{label}</div>
-      {description && <div className={`text-xs mt-1 ${theme?.mode === 'dark' ? 'text-slate-500' : 'text-slate-500'}`}>{description}</div>}
+    <div className="flex items-start space-x-3 mr-4">
+      {Icon && (
+         <div className={`p-2 rounded-lg mt-0.5 ${theme?.mode === 'dark' ? 'bg-slate-800 text-slate-400' : 'bg-gray-100 text-slate-500'}`}>
+            <Icon size={18} />
+         </div>
+      )}
+      <div>
+         <div className={`text-sm font-semibold ${theme?.mode === 'dark' ? 'text-slate-200' : 'text-slate-900'}`}>{label}</div>
+         {description && <div className={`text-xs mt-1 ${theme?.mode === 'dark' ? 'text-slate-500' : 'text-slate-500'}`}>{description}</div>}
+      </div>
     </div>
     <button 
       onClick={() => onChange(!checked)}
+      disabled={disabled}
       className={`w-12 h-6 rounded-full transition-colors relative flex-shrink-0 ${
         checked ? 'bg-indigo-600' : 'bg-slate-400'
       }`}
@@ -153,6 +169,11 @@ interface SettingsModalProps {
   setNotificationConfig: React.Dispatch<React.SetStateAction<NotificationConfig>>;
   accessibilityConfig: AccessibilityConfig;
   setAccessibilityConfig: React.Dispatch<React.SetStateAction<AccessibilityConfig>>;
+  
+  // New props for Security
+  securityConfig?: SecurityConfig;
+  setSecurityConfig?: React.Dispatch<React.SetStateAction<SecurityConfig>>;
+
   resetToDefaults: () => void;
   onOpenHelp?: () => void;
   theme?: ThemePreset;
@@ -169,12 +190,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   setNotificationConfig,
   accessibilityConfig,
   setAccessibilityConfig,
+  securityConfig,
+  setSecurityConfig,
   resetToDefaults,
   onOpenHelp,
   theme
 }) => {
-  const [activeTab, setActiveTab] = useState<'character' | 'personality' | 'behavior' | 'user' | 'notifications' | 'accessibility' | 'system'>('character');
+  const [activeTab, setActiveTab] = useState<'character' | 'personality' | 'behavior' | 'user' | 'notifications' | 'security' | 'accessibility' | 'system'>('character');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [pinInput, setPinInput] = useState(securityConfig?.pin || '0000');
+  const [showPin, setShowPin] = useState(false);
 
   if (!isOpen) return null;
 
@@ -213,6 +238,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleAccessChange = (field: keyof AccessibilityConfig, value: any) => {
     setAccessibilityConfig(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleSecurityChange = (field: keyof SecurityConfig, value: any) => {
+     if (setSecurityConfig) {
+        setSecurityConfig(prev => ({ ...prev, [field]: value }));
+     }
+  };
+
+  const handlePinChange = (val: string) => {
+     if (val.length <= 4 && /^\d*$/.test(val)) {
+        setPinInput(val);
+        handleSecurityChange('pin', val);
+     }
   };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -272,6 +310,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <TabButton id="behavior" label="Behavior" icon={Zap} activeTab={activeTab} onClick={setActiveTab} theme={theme} />
           <TabButton id="user" label="You" icon={Smile} activeTab={activeTab} onClick={setActiveTab} theme={theme} />
           <TabButton id="notifications" label="Notifs" icon={Bell} activeTab={activeTab} onClick={setActiveTab} theme={theme} />
+          <TabButton id="security" label="Security" icon={Shield} activeTab={activeTab} onClick={setActiveTab} theme={theme} />
           <TabButton id="accessibility" label="Access" icon={Accessibility} activeTab={activeTab} onClick={setActiveTab} theme={theme} />
           <TabButton id="system" label="System" icon={SettingsIcon} activeTab={activeTab} onClick={setActiveTab} theme={theme} />
         </div>
@@ -279,6 +318,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Scrollable Content */}
         <div className={`flex-1 overflow-y-auto p-6 scrollbar-thin ${isDark ? 'scrollbar-thumb-slate-700' : 'scrollbar-thumb-slate-300'} scrollbar-track-transparent`}>
           
+          {/* ... [Previous Tabs Content Omitted for Brevity - They remain unchanged] ... */}
           {activeTab === 'character' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
               
@@ -550,6 +590,83 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                <Toggle label="Morning Greeting" checked={notificationConfig.morningGreeting} onChange={(v: boolean) => handleNotifyChange('morningGreeting', v)} description="Receive a good morning message between 8am-10am." theme={theme} />
                <Toggle label="Evening Check-in" checked={notificationConfig.eveningCheckin} onChange={(v: boolean) => handleNotifyChange('eveningCheckin', v)} description="Get asked about your day in the evening." theme={theme} />
                <Toggle label="Reminders" checked={notificationConfig.reminders} onChange={(v: boolean) => handleNotifyChange('reminders', v)} description="Allow the AI to remind you of things." theme={theme} />
+             </div>
+          )}
+
+          {activeTab === 'security' && securityConfig && (
+             <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <Toggle 
+                   label="App Lock" 
+                   description="Require PIN to access app"
+                   checked={securityConfig.isEnabled} 
+                   onChange={(v: boolean) => handleSecurityChange('isEnabled', v)}
+                   icon={Lock}
+                   theme={theme}
+                />
+
+                {securityConfig.isEnabled && (
+                   <div className={`p-4 rounded-xl border ${isDark ? 'bg-slate-800/30 border-slate-700/50' : 'bg-gray-50 border-gray-200'}`}>
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Set Passcode</label>
+                      <div className="flex space-x-2">
+                         <div className="relative flex-1">
+                            <input 
+                               type={showPin ? "text" : "password"} 
+                               value={pinInput}
+                               onChange={(e) => handlePinChange(e.target.value)}
+                               placeholder="Enter 4 digits"
+                               className={`w-full border rounded-lg px-4 py-3 font-mono text-center tracking-[1em] focus:outline-none focus:border-indigo-500 transition-colors ${isDark ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-gray-200 text-black'}`}
+                            />
+                            <button 
+                               onClick={() => setShowPin(!showPin)}
+                               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-indigo-500"
+                            >
+                               {showPin ? <EyeOff size={16}/> : <Eye size={16}/>}
+                            </button>
+                         </div>
+                      </div>
+                   </div>
+                )}
+
+                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mt-4 mb-2 ml-1">Advanced Protection</h3>
+                
+                <Toggle 
+                   label="Decoy Mode" 
+                   description="Fake calculator lock screen"
+                   checked={securityConfig.decoyMode} 
+                   onChange={(v: boolean) => handleSecurityChange('decoyMode', v)}
+                   icon={Calculator}
+                   disabled={!securityConfig.isEnabled}
+                   theme={theme}
+                />
+                
+                <Toggle 
+                   label="Panic Button" 
+                   description="Show lock icon in chat header"
+                   checked={securityConfig.panicButton} 
+                   onChange={(v: boolean) => handleSecurityChange('panicButton', v)}
+                   icon={AlertTriangle}
+                   disabled={!securityConfig.isEnabled}
+                   theme={theme}
+                />
+
+                <Toggle 
+                   label="Incognito Mode" 
+                   description="Don't save message history"
+                   checked={securityConfig.incognito} 
+                   onChange={(v: boolean) => handleSecurityChange('incognito', v)}
+                   icon={UserX}
+                   theme={theme}
+                />
+
+                <Toggle 
+                   label="Blur Preview" 
+                   description="Blur content when switching apps"
+                   checked={securityConfig.blurPreview} 
+                   onChange={(v: boolean) => handleSecurityChange('blurPreview', v)}
+                   icon={EyeOff}
+                   disabled={!securityConfig.isEnabled}
+                   theme={theme}
+                />
              </div>
           )}
 
